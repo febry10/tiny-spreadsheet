@@ -1,4 +1,4 @@
-import{readFileSync as R,writeFileSync as W}from'fs';
+import{readFileSync as R,writeFileSync as W,readdirSync as D,mkdirSync as M}from'fs';
 const[VE,NA,RF,NM,NU,DV,CI]='#VALUE! #N/A #REF! #NAME? #NUM! #DIV/0! #CIRC!'.split(' ').map(e=>({e})),
 E=v=>!!v?.e,
 G=v=>isFinite(v)?v:NU,
@@ -41,6 +41,5 @@ return NM},
 run=s=>{S=new Map();let F=[],o=[];
 for(let l of s.split('\n')){if(!l)continue;let[r,c]=l.split('\t'),C=r.charCodeAt(0)-64,R2=+r.slice(1),f=c[0]=='=';S.set(R2*32+C,f?{a:P(c.slice(1))}:{v:c[0]=="'"?c.slice(1):c=='TRUE'?!0:c=='FALSE'?!1:/^-?\d+(\.\d+)?$/.test(c)?+c:c});if(f)F.push([r,C,R2])}
 for(let x of F){let v=M(x[1],x[2]);o.push(x[0]+'\t'+(E(v)?v.e:v===!!v?v?'TRUE':'FALSE':v===v+''?JSON.stringify(v):String(v||0)))}return o.join('\n')+(o.length?'\n':'')};
-let d='/input';try{R(d+'/seed.json')}catch{d='.'}
-let ids='i001 i002 i003 i004 i005 i006 i007 i008 i009 i010'.split(' ');try{ids=JSON.parse(R(d+'/instances.json')).instances.map(x=>x.id)}catch{}
-for(let id of ids)W('/output/'+id+'/values.txt',run(R(d+'/'+id+'/workbook.txt','utf8')));
+let d=process.env.MAKEFUN_INPUT_DIR??'/input',o=process.env.MAKEFUN_OUTPUT_DIR??'/output';
+for(let id of D(d).sort()){M(o+'/'+id,{recursive:!0});W(o+'/'+id+'/values.txt',run(R(d+'/'+id+'/workbook.txt','utf8')))}
